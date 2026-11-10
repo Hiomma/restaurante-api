@@ -13,7 +13,7 @@ export class GroupsController {
   constructor(private groupsService: GroupsService) {}
 
   @Post()
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   create(@Body() dto: CreateGroupDto, @Req() req: RequestWithUser) {
     return this.groupsService.create(dto, req.user.userId);
   }
@@ -29,13 +29,13 @@ export class GroupsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   update(@Param('id') id: string, @Body() dto: UpdateGroupDto, @Req() req: RequestWithUser) {
     return this.groupsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.groupsService.remove(id, scopeOf(req.user));
   }

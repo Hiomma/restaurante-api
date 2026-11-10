@@ -36,6 +36,14 @@ export class StockMovement {
   @Prop()
   destination: string;
 
+  /**
+   * Lote da etiqueta envolvida (lote do porcionamento, da entrada ou da
+   * etiqueta avulsa). Permite filtrar movimentações por lote nas telas de
+   * Histórico/Relatórios; registros antigos podem não ter o campo.
+   */
+  @Prop()
+  lote: string;
+
   /** Usuário que realizou a movimentação (nome de exibição). */
   @Prop()
   userName: string;

@@ -74,6 +74,15 @@ export class CreatePortioningDto {
   @IsOptional()
   rawLote?: string;
 
+  /**
+   * Código do lote interno do porcionamento (`BATCH-PORT-...`) — o mesmo
+   * gravado nas etiquetas criadas, para o relatório ligar o porcionamento
+   * às suas etiquetas/estoque.
+   */
+  @IsString()
+  @IsOptional()
+  batchId?: string;
+
   @IsString()
   @IsOptional()
   employeeName?: string;

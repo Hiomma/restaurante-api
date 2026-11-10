@@ -24,6 +24,8 @@ export class StockMovementsService {
       itemType: dto.itemType,
       reason: dto.reason,
       destination: dto.destination,
+      // Lote da etiqueta envolvida — filtro de busca por lote nos relatórios.
+      lote: dto.lote,
       userName: dto.userName,
       date: dto.date,
       owner: new Types.ObjectId(ownerId),

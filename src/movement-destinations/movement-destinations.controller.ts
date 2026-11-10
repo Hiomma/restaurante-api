@@ -13,7 +13,7 @@ export class MovementDestinationsController {
   constructor(private destinationsService: MovementDestinationsService) {}
 
   @Post()
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   create(@Body() dto: CreateMovementDestinationDto, @Req() req: RequestWithUser) {
     return this.destinationsService.create(dto, req.user.userId);
   }
@@ -29,13 +29,13 @@ export class MovementDestinationsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   update(@Param('id') id: string, @Body() dto: UpdateMovementDestinationDto, @Req() req: RequestWithUser) {
     return this.destinationsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.destinationsService.remove(id, scopeOf(req.user));
   }

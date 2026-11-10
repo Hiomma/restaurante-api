@@ -8,7 +8,11 @@ export class Product {
   @Prop({ required: true })
   name: string;
 
-  @Prop({ required: true, enum: ['Carnes', 'Aves', 'Peixes', 'Frios', 'Laticinios', 'Hortifruti', 'Graos', 'Bebidas', 'Temperos', 'Massas', 'Outros'] })
+  /**
+   * Nome do grupo — os grupos são cadastrados livremente (Cadastros →
+   * Grupos). O `enum` fixo antigo rejeitava qualquer grupo customizado.
+   */
+  @Prop({ required: true })
   group: string;
 
   @Prop({ default: 'Materia Prima', enum: ['Materia Prima', 'Porcionado'] })

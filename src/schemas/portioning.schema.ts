@@ -77,9 +77,19 @@ export class Portioning {
   @Prop()
   lote: string;
 
-  /** Lote de origem da matéria-prima porcionada (informado na entrada/recebimento). */
+  /**
+   * Lote de origem da matéria-prima porcionada (informado na entrada/recebimento).
+   */
   @Prop()
   rawLote: string;
+
+  /**
+   * Código do lote interno do porcionamento (`BATCH-PORT-...`), o mesmo
+   * gravado nas etiquetas geradas — liga o registro ao estoque/etiquetas
+   * produzidos por ele nos relatórios.
+   */
+  @Prop()
+  batchId: string;
 
   @Prop()
   employeeName: string;

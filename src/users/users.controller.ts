@@ -47,7 +47,7 @@ export class UsersController {
   }
 
   @Put('me/password')
-  @RestrictEmployee()
+  @RestrictEmployee('changePassword')
   async changeMyPassword(
     @Req() req: RequestWithUser,
     @Body() dto: ChangePasswordDto,

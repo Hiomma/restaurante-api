@@ -13,7 +13,7 @@ export class AgendaItemsController {
   constructor(private agendaItemsService: AgendaItemsService) {}
 
   @Post()
-  @RestrictEmployee()
+  @RestrictEmployee('agendaEdit')
   create(@Body() dto: CreateAgendaItemDto, @Req() req: RequestWithUser) {
     return this.agendaItemsService.create(dto, req.user.userId);
   }
@@ -29,13 +29,13 @@ export class AgendaItemsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('agendaEdit')
   update(@Param('id') id: string, @Body() dto: UpdateAgendaItemDto, @Req() req: RequestWithUser) {
     return this.agendaItemsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('agendaEdit')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.agendaItemsService.remove(id, scopeOf(req.user));
   }

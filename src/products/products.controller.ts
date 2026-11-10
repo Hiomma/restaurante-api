@@ -13,7 +13,7 @@ export class ProductsController {
   constructor(private productsService: ProductsService) {}
 
   @Post()
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   create(@Body() dto: CreateProductDto, @Req() req: RequestWithUser) {
     return this.productsService.create(dto, req.user.userId);
   }
@@ -29,13 +29,13 @@ export class ProductsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   update(@Param('id') id: string, @Body() dto: UpdateProductDto, @Req() req: RequestWithUser) {
     return this.productsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.productsService.remove(id, scopeOf(req.user));
   }

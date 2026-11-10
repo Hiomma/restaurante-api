@@ -28,13 +28,13 @@ export class PortioningsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('porcionamentoDelete')
   update(@Param('id') id: string, @Body() dto: UpdatePortioningDto, @Req() req: RequestWithUser) {
     return this.portioningsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('porcionamentoDelete')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.portioningsService.remove(id, scopeOf(req.user));
   }

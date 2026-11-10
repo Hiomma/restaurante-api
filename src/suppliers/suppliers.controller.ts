@@ -13,7 +13,7 @@ export class SuppliersController {
   constructor(private suppliersService: SuppliersService) {}
 
   @Post()
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   create(@Body() dto: CreateSupplierDto, @Req() req: RequestWithUser) {
     return this.suppliersService.create(dto, req.user.userId);
   }
@@ -29,13 +29,13 @@ export class SuppliersController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   update(@Param('id') id: string, @Body() dto: UpdateSupplierDto, @Req() req: RequestWithUser) {
     return this.suppliersService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('cadastros')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.suppliersService.remove(id, scopeOf(req.user));
   }

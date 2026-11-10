@@ -55,13 +55,13 @@ export class StockMovementsController {
   }
 
   @Put(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('estoqueDelete')
   update(@Param('id') id: string, @Body() dto: UpdateStockMovementDto, @Req() req: RequestWithUser) {
     return this.stockMovementsService.update(id, dto, scopeOf(req.user));
   }
 
   @Delete(':id')
-  @RestrictEmployee()
+  @RestrictEmployee('estoqueDelete')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.stockMovementsService.remove(id, scopeOf(req.user));
   }

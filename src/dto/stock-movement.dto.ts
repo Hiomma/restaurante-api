@@ -34,6 +34,11 @@ export class CreateStockMovementDto {
   @IsOptional()
   destination?: string;
 
+  /** Lote da etiqueta envolvida (filtro de busca por lote nos relatórios). */
+  @IsString()
+  @IsOptional()
+  lote?: string;
+
   @IsString()
   @IsOptional()
   userName?: string;

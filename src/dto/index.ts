@@ -10,3 +10,4 @@ export * from './product.dto.js';
 export * from './portioning.dto.js';
 export * from './stock-item.dto.js';
 export * from './stock-movement.dto.js';
+export * from './permission-profile.dto.js';

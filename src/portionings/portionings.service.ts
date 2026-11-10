@@ -64,6 +64,7 @@ export class PortioningsService {
       date: dto.date,
       lote: dto.lote,
       rawLote: dto.rawLote,
+      batchId: dto.batchId,
       employeeName: dto.employeeName,
       owner: new Types.ObjectId(ownerId),
     });

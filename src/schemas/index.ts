@@ -9,3 +9,4 @@ export * from './portioning.schema.js';
 export * from './stock-item.schema.js';
 export * from './stock-item-removal.schema.js';
 export * from './stock-movement.schema.js';
+export * from './permission-profile.schema.js';

@@ -5,9 +5,14 @@ export class CreateProductDto {
   @IsNotEmpty()
   name: string;
 
+  /**
+   * Nome do grupo — os grupos são cadastrados livremente em Cadastros →
+   * Grupos (antes havia um `@IsIn` com 11 valores fixos que rejeitava
+   * qualquer grupo customizado com 400, fazendo o cadastro de produto
+   * "não salvar").
+   */
   @IsString()
   @IsNotEmpty()
-  @IsIn(['Carnes', 'Aves', 'Peixes', 'Frios', 'Laticinios', 'Hortifruti', 'Graos', 'Bebidas', 'Temperos', 'Massas', 'Outros'])
   group: string;
 
   @IsMongoId()
@@ -51,7 +56,6 @@ export class UpdateProductDto {
 
   @IsString()
   @IsOptional()
-  @IsIn(['Carnes', 'Aves', 'Peixes', 'Frios', 'Laticinios', 'Hortifruti', 'Graos', 'Bebidas', 'Temperos', 'Massas', 'Outros'])
   group?: string;
 
   @IsMongoId()

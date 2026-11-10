@@ -216,10 +216,18 @@ describe('Employee permission matrix API', () => {
       .expect(200);
   });
 
-  itDb('restricted employee can create an agenda item (201) but not update it (403)', async () => {
-    const created = await request(http)
+  itDb('restricted employee cannot create or update an agenda item (POST/PUT → 403), only view it', async () => {
+    // POST é restrito (matriz "agendaEdit" negada por padrão) — o próprio
+    // cabeçalho deste spec documenta POST → 403.
+    await request(http)
       .post('/agenda-items')
       .set(authEmp())
+      .send(agendaDto)
+      .expect(403);
+
+    const created = await request(http)
+      .post('/agenda-items')
+      .set(authOwner())
       .send(agendaDto)
       .expect(201);
 
