@@ -49,9 +49,13 @@ export class PortioningsService {
 
     const portioning = new this.portioningModel({
       product: primaryProduct,
-      // Matéria-prima de entrada (dto.productId/productName) — o produto
-      // final continua em `product`, que pode ser um dos itens de `outputs`.
-      rawProduct: { productId: dto.productId, productName: dto.productName },
+      // Matéria-prima de entrada — `rawProductId/rawProductName` quando
+      // enviados (produto do item escaneado), com fallback para o legado
+      // `dto.productId/productName`, que pode conter o produto de saída.
+      rawProduct: {
+        productId: dto.rawProductId || dto.productId,
+        productName: dto.rawProductName || dto.productName,
+      },
       outputs,
       rawWeightGrams: dto.rawWeightGrams,
       cleanWeightGrams: dto.cleanWeightGrams,

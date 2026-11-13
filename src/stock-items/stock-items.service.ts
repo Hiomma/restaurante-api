@@ -184,9 +184,69 @@ export class StockItemsService implements OnModuleInit {
       lote: item.lote,
       destination: dest,
       userName: actorName,
+      // cópias para a devolução recriar o item idêntico ao original
+      manipulationDate: item.manipulationDate,
+      expiryDate: item.expiryDate,
+      originalExpiryDate: item.originalExpiryDate,
+      nf: item.nf,
+      supplier: item.supplier,
+      employeeName: item.employeeName,
+      batchId: item.batchId,
+      productGroup: item.product.productGroup,
+      productStorage: item.product.productStorage,
     });
 
     await this.stockItemModel.deleteOne({ _id: item._id }).exec();
+  }
+
+  /** Tombstones (etiquetas baixadas) do escopo — base da aba "Devolver". */
+  async listRemovals(scope: Scope): Promise<StockItemRemovalDocument[]> {
+    return this.removalModel
+      .find(ownerFilter(scope))
+      .sort({ removedAt: -1 })
+      .exec();
+  }
+
+  /**
+   * Devolve uma etiqueta baixada ao estoque: recria o item a partir do
+   * tombstone (campos de restauração) e apaga o tombstone — assim a
+   * consulta ao QR volta a encontrar o item ativo em vez de responder
+   * 410 "etiqueta já baixada".
+   */
+  async restoreRemoval(id: string, scope: Scope): Promise<StockItemDocument> {
+    const removal = await this.removalModel.findOne(idFilter(id, scope)).exec();
+    if (!removal) throw new NotFoundException('Removal not found');
+
+    // Tombstones antigos podem não ter as datas: usa o instante da baixa
+    // como fallback (o schema de StockItem exige ambas).
+    const baseDate = removal.expiryDate ?? removal.removedAt ?? new Date();
+    const manipulationDate = removal.manipulationDate ?? removal.removedAt ?? new Date();
+
+    const item = await new this.stockItemModel({
+      product: {
+        productId: removal.productId,
+        productName: removal.productName,
+        productGroup: removal.productGroup,
+        productStorage: removal.productStorage,
+      },
+      type: removal.type,
+      weightGrams: removal.weightGrams,
+      manipulationDate,
+      expiryDate: baseDate,
+      originalExpiryDate: removal.originalExpiryDate,
+      qrCode: removal.qrCode,
+      lote: removal.lote,
+      nf: removal.nf,
+      supplier: removal.supplier,
+      employeeName: removal.employeeName,
+      batchId: removal.batchId,
+      destination: removal.destination,
+      status: 'in_stock',
+      owner: removal.owner,
+    }).save();
+
+    await this.removalModel.deleteOne({ _id: removal._id }).exec();
+    return item;
   }
 
   async getLowStock(scope: Scope): Promise<StockItemDocument[]> {

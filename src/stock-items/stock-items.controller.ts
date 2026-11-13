@@ -53,6 +53,18 @@ export class StockItemsController {
     return this.stockItemsService.getLowStock(scopeOf(req.user));
   }
 
+  /** Etiquetas baixadas (tombstones) — lista da aba "Devolver". */
+  @Get('removals')
+  listRemovals(@Req() req: RequestWithUser) {
+    return this.stockItemsService.listRemovals(scopeOf(req.user));
+  }
+
+  /** Devolve a etiqueta baixada ao estoque e apaga o tombstone. */
+  @Post('removals/:id/restore')
+  restoreRemoval(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.stockItemsService.restoreRemoval(id, scopeOf(req.user));
+  }
+
   @Get('qr/:qrCode')
   findByQrCode(@Param('qrCode') qrCode: string, @Req() req: RequestWithUser) {
     return this.stockItemsService.findByQrCode(qrCode, scopeOf(req.user));

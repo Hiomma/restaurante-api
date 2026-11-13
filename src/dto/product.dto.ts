@@ -40,6 +40,11 @@ export class CreateProductDto {
   @IsOptional()
   minQuantity?: number;
 
+  @IsString()
+  @IsOptional()
+  @IsIn(['kg', 'l'])
+  unit?: 'kg' | 'l';
+
   @IsNumber()
   @IsOptional()
   minPortionedQuantity?: number;
@@ -83,6 +88,11 @@ export class UpdateProductDto {
   @IsNumber()
   @IsOptional()
   minQuantity?: number;
+
+  @IsString()
+  @IsOptional()
+  @IsIn(['kg', 'l'])
+  unit?: 'kg' | 'l';
 
   @IsNumber()
   @IsOptional()

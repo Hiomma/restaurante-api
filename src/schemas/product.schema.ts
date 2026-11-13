@@ -27,6 +27,10 @@ export class Product {
   @Prop({ default: 0 })
   minQuantity: number;
 
+  /** Unidade da quantidade mínima e de medição do produto. */
+  @Prop({ default: 'kg', enum: ['kg', 'l'] })
+  unit: 'kg' | 'l';
+
   @Prop({ default: 0 })
   minPortionedQuantity: number;
 

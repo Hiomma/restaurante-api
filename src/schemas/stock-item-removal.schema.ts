@@ -30,6 +30,38 @@ export class StockItemRemoval {
   @Prop()
   lote?: string;
 
+  /**
+   * Campos de restauração: cópias dos dados do item para que a devolução
+   * ao estoque recrie a etiqueta idêntica à original (sem eles a UI só
+   * teria produto/peso/lote e o item perderia validade, NF e fornecedor).
+   */
+  @Prop()
+  manipulationDate?: Date;
+
+  @Prop()
+  expiryDate?: Date;
+
+  @Prop()
+  originalExpiryDate?: Date;
+
+  @Prop()
+  nf?: string;
+
+  @Prop()
+  supplier?: string;
+
+  @Prop()
+  employeeName?: string;
+
+  @Prop()
+  batchId?: string;
+
+  @Prop()
+  productGroup?: string;
+
+  @Prop()
+  productStorage?: string;
+
   /** Para onde a peça foi no momento da baixa (recebido/porcionado). */
   @Prop()
   destination?: string;

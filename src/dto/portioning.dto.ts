@@ -27,6 +27,19 @@ export class CreatePortioningDto {
   @IsNotEmpty()
   productName: string;
 
+  /**
+   * Matéria-prima real usada no porcionamento. O frontend envia o produto
+   * do item escaneado; `productId/productName` acima podem conter o produto
+   * de saída (legado), o que fazia o relatório rejeitar o registro.
+   */
+  @IsString()
+  @IsOptional()
+  rawProductId?: string;
+
+  @IsString()
+  @IsOptional()
+  rawProductName?: string;
+
   @IsNumber()
   rawWeightGrams: number;
 
