@@ -61,7 +61,18 @@ describe('Portioning raw product snapshot API', () => {
     if (!mongoUp || !app) return;
     const connection = app.get(getConnectionToken());
     await connection.collection('portionings').deleteMany({
-      'rawProduct.productName': { $in: ['Matéria Prima Spec', 'Matéria Prima Simples Spec'] },
+      'rawProduct.productName': {
+        $in: ['Matéria Prima Spec', 'Matéria Prima Simples Spec', 'Bruta Cascata Spec'],
+      },
+    });
+    await connection.collection('stockitems').deleteMany({
+      'product.productId': { $regex: '-cascata-spec$' },
+    });
+    await connection.collection('stockitemremovals').deleteMany({
+      productId: { $regex: '-cascata-spec$' },
+    });
+    await connection.collection('stockmovements').deleteMany({
+      'product.productId': { $regex: '-cascata-spec$' },
     });
     await connection.collection('users').deleteOne({ username });
     await app.close();
@@ -126,5 +137,204 @@ describe('Portioning raw product snapshot API', () => {
     expect(created.body.rawProduct.productName).toBe('Matéria Prima Simples Spec');
     expect(created.body.product.productName).toBe('Matéria Prima Simples Spec');
     expect(created.body.outputs).toHaveLength(0);
+  });
+
+  /**
+   * Reversão em cascata da exclusão (matriz: porcionamentoDelete — só ADM).
+   * Apagado o porcionamento, o lote inteiro deixa de existir: etiquetas
+   * geradas somem SEM tombstone, a matéria-prima volta ao estoque e as
+   * movimentações do lote somem — enquanto dados de OUTRO lote (recebimento)
+   * permanecem intocados.
+   */
+  itDb('deleting a portioning reverts its batch: labels, raw and movements', async () => {
+    const batchId = `BATCH-PORT-${stamp}`;
+    const recvBatchId = `BATCH-RECV-${stamp}`;
+
+    // Matéria-prima em estoque, como no recebimento (lote do RECEBIMENTO).
+    const raw = await request(http)
+      .post('/stock-items')
+      .set(auth())
+      .send({
+        productId: 'bruta-cascata-spec',
+        productName: 'Bruta Cascata Spec',
+        type: 'raw',
+        weightGrams: 2000,
+        manipulationDate: '2026-11-24',
+        expiryDate: '2026-12-01',
+        batchId: recvBatchId,
+      })
+      .expect(201);
+
+    // Porcionamento com lote interno.
+    const portioning = await request(http)
+      .post('/portionings')
+      .set(auth())
+      .send({
+        productId: 'porcionado-cascata-spec',
+        productName: 'Porcionado Cascata Spec',
+        rawProductId: 'bruta-cascata-spec',
+        rawProductName: 'Bruta Cascata Spec',
+        rawWeightGrams: 2000,
+        cleanWeightGrams: 1800,
+        lossGrams: 200,
+        date: '2026-11-24',
+        batchId,
+        outputs: [
+          {
+            productId: 'porcionado-cascata-spec',
+            productName: 'Porcionado Cascata Spec',
+            portionsCount: 6,
+            portionWeightGrams: 300,
+          },
+        ],
+      })
+      .expect(201);
+
+    // A UI marca a bruta escaneada como usada + lote do PORCIONAMENTO
+    // (sobrescreve o lote de recebimento — page.tsx l.515).
+    await request(http)
+      .put(`/stock-items/${raw.body._id}`)
+      .set(auth())
+      .send({ status: 'used', batchId })
+      .expect(200);
+
+    // Etiqueta gerada A (ativa) e B (baixada antes da exclusão → tombstone).
+    const labelA = await request(http)
+      .post('/stock-items')
+      .set(auth())
+      .send({
+        productId: 'porcionado-cascata-spec',
+        productName: 'Porcionado Cascata Spec',
+        type: 'portioned',
+        weightGrams: 300,
+        manipulationDate: '2026-11-24',
+        expiryDate: '2026-12-01',
+        batchId,
+      })
+      .expect(201);
+
+    const labelB = await request(http)
+      .post('/stock-items')
+      .set(auth())
+      .send({
+        productId: 'porcionado-cascata-spec',
+        productName: 'Porcionado Cascata Spec',
+        type: 'portioned',
+        weightGrams: 300,
+        manipulationDate: '2026-11-24',
+        expiryDate: '2026-12-01',
+        batchId,
+      })
+      .expect(201);
+
+    await request(http)
+      .delete(`/stock-items/${labelB.body._id}`)
+      .set(auth())
+      .query({ destination: 'Cozinha' })
+      .expect(200);
+
+    // Etiqueta de OUTRO lote que não pode ser atingida pela cascata.
+    const foreignLabel = await request(http)
+      .post('/stock-items')
+      .set(auth())
+      .send({
+        productId: 'porcionado-cascata-spec',
+        productName: 'Porcionado Cascata Spec',
+        type: 'portioned',
+        weightGrams: 300,
+        manipulationDate: '2026-11-24',
+        expiryDate: '2026-12-01',
+        batchId: `BATCH-PORT-OTHER-${stamp}`,
+      })
+      .expect(201);
+
+    // Movimentações: entrada e perda DO LOTE + uma do RECEBIMENTO (outro lote).
+    await request(http)
+      .post('/stock-movements')
+      .set(auth())
+      .send({
+        productId: 'porcionado-cascata-spec',
+        productName: 'Porcionado Cascata Spec',
+        movementType: 'entry',
+        quantity: 6,
+        weightGrams: 1800,
+        itemType: 'portioned',
+        reason: `Porcionamento — Lote L123 — 6 porções de 300g — Spec — ${batchId}`,
+        date: '2026-11-24',
+      })
+      .expect(201);
+
+    await request(http)
+      .post('/stock-movements')
+      .set(auth())
+      .send({
+        productId: 'bruta-cascata-spec',
+        productName: 'Bruta Cascata Spec',
+        movementType: 'exit',
+        quantity: 1,
+        weightGrams: 2000,
+        itemType: 'raw',
+        reason: `Porcionamento — Lote L123 — Perda: 200g (10.0%) — Spec — ${batchId}`,
+        date: '2026-11-24',
+      })
+      .expect(201);
+
+    const recvMovement = await request(http)
+      .post('/stock-movements')
+      .set(auth())
+      .send({
+        productId: 'bruta-cascata-spec',
+        productName: 'Bruta Cascata Spec',
+        movementType: 'entry',
+        quantity: 1,
+        weightGrams: 2000,
+        itemType: 'raw',
+        reason: `Recebimento — NF 123 — ${recvBatchId}`,
+        date: '2026-11-24',
+      })
+      .expect(201);
+
+    // Exclusão em cascata.
+    await request(http)
+      .delete(`/portionings/${portioning.body._id}`)
+      .set(auth())
+      .expect(200);
+
+    // Porcionamento não existe mais.
+    await request(http)
+      .get(`/portionings/${portioning.body._id}`)
+      .set(auth())
+      .expect(404);
+
+    // Etiqueta ativa do lote apagada; a de OUTRO lote permanece.
+    await request(http)
+      .get(`/stock-items/${labelA.body._id}`)
+      .set(auth())
+      .expect(404);
+    const survivor = await request(http)
+      .get(`/stock-items/${foreignLabel.body._id}`)
+      .set(auth())
+      .expect(200);
+    expect(survivor.body.batchId).toBe(`BATCH-PORT-OTHER-${stamp}`);
+
+    // A matéria-prima reativa: in_stock e sem o lote do porcionamento.
+    const rawAfter = await request(http)
+      .get(`/stock-items/${raw.body._id}`)
+      .set(auth())
+      .expect(200);
+    expect(rawAfter.body.status).toBe('in_stock');
+    expect(rawAfter.body.batchId).toBeFalsy();
+
+    // O tombstone da etiqueta B (baixada antes da exclusão) também saiu:
+    // o QR dela volta a responder 404 em vez de 410 "já usada".
+    await request(http).get(`/stock-items/qr/${labelB.body.qrCode}`).set(auth()).expect(404);
+
+    // Movimentações do lote somem; a do RECEBIMENTO (outro lote) sobrevive.
+    const movements = await request(http).get('/stock-movements').set(auth()).expect(200);
+    const reasons = (movements.body as Array<{ reason?: string }>).map((m) => m.reason);
+    expect(reasons.some((r) => r?.includes(batchId))).toBe(false);
+    expect(
+      (movements.body as Array<{ _id: string }>).some((m) => m._id === recvMovement.body._id),
+    ).toBe(true);
   });
 });
