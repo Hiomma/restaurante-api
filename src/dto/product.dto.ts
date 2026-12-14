@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsIn, IsNumber, IsBoolean, IsMongoId } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsIn, IsNumber, IsBoolean, IsMongoId, IsInt, Min } from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -52,6 +52,15 @@ export class CreateProductDto {
   @IsNumber()
   @IsOptional()
   consumeAfterOpeningDays?: number;
+
+  /**
+   * Peso da porção final em gramas (inteiro >= 0) — opcional, usado apenas
+   * na previsão de produção (nunca nos cálculos de porcionamento).
+   */
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  portionWeightGrams?: number;
 }
 
 export class UpdateProductDto {
@@ -101,4 +110,13 @@ export class UpdateProductDto {
   @IsNumber()
   @IsOptional()
   consumeAfterOpeningDays?: number;
+
+  /**
+   * Peso da porção final em gramas (inteiro >= 0) — opcional, usado apenas
+   * na previsão de produção (nunca nos cálculos de porcionamento).
+   */
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  portionWeightGrams?: number;
 }

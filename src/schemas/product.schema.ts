@@ -44,6 +44,13 @@ export class Product {
   @Prop({ default: false })
   allowLooseLabel: boolean;
 
+  /**
+   * Peso da porção final em gramas — usado APENAS na previsão de produção,
+   * nunca nos cálculos de porcionamento. Opcional (null quando não informado).
+   */
+  @Prop({ type: Number, required: false, default: null })
+  portionWeightGrams?: number | null;
+
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   owner: Types.ObjectId;
 }
