@@ -13,6 +13,7 @@ import { PortioningsModule } from './portionings/portionings.module.js';
 import { StockItemsModule } from './stock-items/stock-items.module.js';
 import { StockMovementsModule } from './stock-movements/stock-movements.module.js';
 import { PermissionProfilesModule } from './permission-profiles/permission-profiles.module.js';
+import { DownloadsModule } from './downloads/downloads.module.js';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { PermissionProfilesModule } from './permission-profiles/permission-profi
     StockItemsModule,
     StockMovementsModule,
     PermissionProfilesModule,
+    DownloadsModule,
   ],
 })
 export class AppModule {}

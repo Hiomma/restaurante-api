@@ -20,6 +20,7 @@ Backend do **SIETIMA** — NestJS 11 + MongoDB (Mongoose 7), autenticação JWT.
 - `stock-movements` — entradas, movimentações, baixas e devoluções.
 - `movement-destinations` — destinos de mover/baixar (também os motivos de baixa).
 - `suppliers`, `groups`, `employees`, `agenda-items`, `users`, `auth`, `permission-profiles`.
+- `downloads` — `GET /downloads/brinquedoteca-printer.zip`, o instalador do serviço de impressão compartilhado (o mesmo zip da Brinquedoteca, sincronizado do release `Hiomma/brinquedoteca-printer-service`). **Rota protegida por `AuthGuard('jwt')`**: a UI baixa com um fetch autenticado (`downloadPrinterService` em `lib/printService.ts` da UI), nunca com `<a href>` — sem sessão responde 401. Espelho de `brinquedoteca-api/src/downloads/`; as duas cópias mudam juntas. Env: `DOWNLOADS_DIR`, `PRINTER_AUTO_UPDATE`, `PRINTER_GITHUB_TOKEN`, `PRINTER_RELEASES_URL`.
 
 ## Conventions
 
